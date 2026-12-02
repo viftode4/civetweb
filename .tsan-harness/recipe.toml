@@ -1,0 +1,13 @@
+# hunt3 (2 Dec). civetweb: embedded C web server, multi-threaded worker pool + websockets; own `check` unit tests incl. server
+# start/stop, connection handling, websocket. ASan option is ON by default in Debug, so it is switched OFF (clashes with TSan).
+# Tests fetch the `check` library via ExternalProject at configure time (network needed; fine on Actions).
+name = "civetweb"
+repo = "https://github.com/civetweb/civetweb"
+commit = "3309a6cac05335aa4371a0c3750b42fbe05d3cb4"
+build = "cmake -S . -B tbuild -G \"Unix Makefiles\" -DCMAKE_BUILD_TYPE=Debug -DCIVETWEB_BUILD_TESTING=ON -DCIVETWEB_ENABLE_ASAN=OFF -DCIVETWEB_ENABLE_WEBSOCKETS=ON -DCIVETWEB_ENABLE_CXX=ON -DCMAKE_C_FLAGS='-fsanitize=thread -g -O1' -DCMAKE_CXX_FLAGS='-fsanitize=thread -g -O1' -DCMAKE_EXE_LINKER_FLAGS=-fsanitize=thread && cmake --build tbuild -j2"
+test = "cd tbuild; ctest --output-on-failure -j1 --timeout 300 ; true"
+runs = 5
+timeout = 1500
+# NB repo tracks a build/ directory, so the build dir is tbuild.
+# master 588860e does not compile (civetweb.c:19210, open upstream issue #1388), so pinned to its parent 3309a6c.
+# Ninja cannot see libcheck.a (ExternalProject byproduct), so Unix Makefiles.
